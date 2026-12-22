@@ -1,0 +1,140 @@
+/* The look of the gallery and of each control's own demo page. The controls carry none of this.
+   --aquatank-night runs from 0 (day) to 1 (lights out); the controls set it on <html>, and the page follows. */
+@font-face { font-family: Gabarito; src: url(../fonts/gabarito.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --k: calc(var(--aquatank-night, 0) * 100%); --page: color-mix(in srgb, #0d1115 var(--k), #d5dad8); --ink: color-mix(in srgb, #cfe6e6 var(--k), #17393c); --soft: color-mix(in srgb, #86a5a8 var(--k), #46605f); --rule: color-mix(in srgb, #24343a var(--k), #b4c0be); --focus: color-mix(in srgb, #ffb070 var(--k), #b8430a); }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { background: var(--page); color: var(--ink); font: 500 17px/1.45 Gabarito, system-ui, sans-serif; min-height: 100svh; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--soft); }
+button { font: inherit; color: inherit; }
+code { font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--soft); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.key { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--rule); border-radius: 12px; background: none; color: var(--ink); font-size: 15px; text-decoration: none; cursor: pointer; }
+.key:hover { border-color: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sub, .hint, .said { color: var(--soft); }
+.said { min-height: 1.45em; overflow-wrap: anywhere; font-size: 15px; font-variant-numeric: tabular-nums; }
+/* the net and the falling food come in from above, and Undo appears below */
+form { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; width: 100%; } form > * { flex: none; }
+form.checkbox { justify-items: start; grid-template-columns: auto; } form.stepper { padding-top: 40px; } form.tabs { padding-top: 30px; } form.delete { padding-bottom: 62px; }
+form > :not(:defined) { display: block; width: 100%; max-width: var(--wide); aspect-ratio: 1 / var(--shape, 1); }
+
+/* ---- a control's own page */
+.one { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 40px 20px; }
+.one main { width: 100%; max-width: 520px; text-align: center; }
+.one h1 { font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; } .one .sub { margin-top: 6px; }
+.one form { margin: 56px 0 60px; } .one form.checkbox { width: fit-content; margin-inline: auto; }
+.one .hint { margin-top: 4px; } .one .acts { justify-content: center; margin-top: 18px; }
+.embed .one { padding: 0 16px; } .embed .one h1, .embed .one .sub, .embed .one .hint, .embed .one .said, .embed .one .foot { display: none; } .embed .one form { margin: 40px 0; } .embed .one form.progress { margin-bottom: 76px; }
+
+/* ---- the gallery */
+#stepper { grid-row: span 2; } 
+.page { max-width: 1180px; margin: 0 auto; padding: 22px clamp(20px, 5vw, 48px) 80px; }
+.by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; font-size: 15px; color: var(--soft); } .by span { margin-right: auto; } .by a { padding: 6px 0; } .by a i { font-style: normal; } .by a b { font-weight: 500; }
+.top { margin: 64px 0 0; } .top h1 { font-size: clamp(44px, 9vw, 92px); font-weight: 600; line-height: .95; letter-spacing: -.035em; }
+.lede { margin: 22px 0 0; max-width: 34em; font-size: clamp(18px, 2.2vw, 21px); line-height: 1.45; text-wrap: pretty; } .top .acts { margin: 26px 0 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 84px 56px; margin-top: 92px; }
+.piece { min-width: 0; display: flex; flex-direction: column; } .piece h2 { font-size: 25px; font-weight: 600; line-height: 1.15; letter-spacing: -.015em; } .piece .sub { margin-top: 3px; }
+.stage { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 230px; padding: 44px 0; }
+.stage form.checkbox { width: fit-content; margin-inline: auto; }
+.piece .acts { margin-top: 12px; }
+.note { margin: 96px 0 0; max-width: 46em; color: var(--soft); font-size: 16px; }
+@media (max-width: 820px) { #stepper { grid-row: auto; } .grid { grid-template-columns: minmax(0, 1fr); gap: 72px; margin-top: 72px; } .stage { min-height: 150px; } }
+@media (max-width: 480px) { .top { margin-top: 40px; } .by span { flex-basis: 100%; } .by a i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* Gabarito font terms
+Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/
