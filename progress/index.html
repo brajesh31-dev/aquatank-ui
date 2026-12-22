@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaTank UI: Progress</title>
+<link rel="icon" href="../gallery/icon.svg">
+<link rel="stylesheet" href="../gallery/page.css">
+</head>
+<body class="one">
+<main style="--wide:120px">
+  <h1>Progress</h1>
+  <p class="sub">A bowl that fills up. <code>&lt;aquatank-progress&gt;</code></p>
+  <form class="progress">
+    <aquatank-progress id="el" name="progress" value="0" label="Filling the bowl"></aquatank-progress>
+  </form>
+  <p class="said" aria-live="polite"></p>
+  <p class="hint">Fill it from the buttons. In your app, your code sets the value.</p>
+  <p class="acts"><button type="button" class="key" onclick="clearInterval(el.t); el.value = 0; el.t = setInterval(() => { el.value += 2; if (el.value >= 100) clearInterval(el.t); }, 150)">Fill</button> <button type="button" class="key" onclick="clearInterval(el.t); el.value = 50">Half</button> <button type="button" class="key" onclick="clearInterval(el.t); el.value = 0">Empty</button></p>
+  <p class="acts foot"><button type="button" class="key" data-sound aria-pressed="true">Sound on</button><button type="button" class="key" data-lights>Lights off</button><a class="key" href="../gallery/">All nine</a><a class="key" href="https://github.com/brajesh31-dev/aquatank-ui/blob/main/progress/README.md">Docs</a></p>
+</main>
+<script src="progress.js"></script>
+<script src="../gallery/page.js"></script>
+<script>
+// This page's own wiring. The control is all in progress.js.
+const el = document.getElementById('el'), said = document.querySelector('.said');
+const say = (why) => { said.textContent = why + ' \u00b7 value: ' + el.value; };
+for (const type of ["input","change","search","done","complete","confirm","undo"]) el.addEventListener(type, () => say(type));
+document.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+say('ready');
+</script>
+</body>
+</html>
