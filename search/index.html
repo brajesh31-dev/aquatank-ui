@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaTank UI: Search</title>
+<link rel="icon" href="../gallery/icon.svg">
+<link rel="stylesheet" href="../gallery/page.css">
+</head>
+<body class="one">
+<main style="--wide:360px">
+  <h1>Search</h1>
+  <p class="sub">The fish reads as you type. <code>&lt;aquatank-search&gt;</code></p>
+  <form class="search">
+    <aquatank-search id="el" name="search" placeholder="Type something" label="Search"></aquatank-search>
+  </form>
+  <p class="said" aria-live="polite"></p>
+  <p class="hint">Click in and type, then press Enter.</p>
+  <p class="acts foot"><button type="button" class="key" data-sound aria-pressed="true">Sound on</button><button type="button" class="key" data-lights>Lights off</button><a class="key" href="../gallery/">All nine</a><a class="key" href="https://github.com/brajesh31-dev/aquatank-ui/blob/main/search/README.md">Docs</a></p>
+</main>
+<script src="search.js"></script>
+<script src="../gallery/page.js"></script>
+<script>
+// This page's own wiring. The control is all in search.js.
+const el = document.getElementById('el'), said = document.querySelector('.said');
+const say = (why) => { said.textContent = why + ' \u00b7 value: ' + el.value; };
+for (const type of ["input","change","search","done","complete","confirm","undo"]) el.addEventListener(type, () => say(type));
+document.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+say('ready');
+</script>
+</body>
+</html>
