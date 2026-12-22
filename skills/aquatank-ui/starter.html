@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaTank starter: a refresh button</title>
+<style>
+body { margin: 0; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; background: #d5dad8; font: 500 17px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<aquatank-refresh label="Refresh"></aquatank-refresh>
+
+<script src="core.js"></script>
+<script>
+// The smallest whole example: a refresh button. Press it and the goldfish does a lap of the bowl.
+// Copy this file to start a new control. The finished ones in the repo are the same shape, with their pictures stamped in as data.
+
+// 1. The pictures and sounds it needs. "room" is always needed: it is what the glass reflects.
+AquaTank.add({
+  art: { room: 'art/room.webp', orange: 'art/orange.webp', 'orange-front': 'art/orange-front.webp' },
+  sounds: { dart: 'art/dart.mp3' },
+  shapes: { orange: {"top": [0.5249, 0.4987, 0.4611, 0.4261, 0.3959, 0.3683, 0.3529, 0.3396, 0.3308, 0.3249, 0.3204, 0.3232, 0.326, 0.3362, 0.3465, 0.3622, 0.3806, 0.4, 0.4199, 0.4309, 0.4376, 0.4354, 0.4287, 0.4273, 0.4273, 0.4273, 0.4273, 0.4273, 0.4273, 0.4273, 0.4273, 0.4273, 0.4273], "bot": [0.5525, 0.5835, 0.6199, 0.6412, 0.6571, 0.6703, 0.6792, 0.6873, 0.6939, 0.6961, 0.6961, 0.6943, 0.6888, 0.682, 0.6728, 0.6611, 0.6446, 0.6265, 0.6077, 0.6, 0.5959, 0.5993, 0.6136, 0.6169, 0.6169, 0.6169, 0.6169, 0.6169, 0.6169, 0.6169, 0.6169, 0.6169, 0.6169], "nose": 0.010416666666666666, "root": 0.6791666666666667} },
+});
+
+const { Control, Fish, bowl } = AquaTank, R = 60;
+AquaTank.define('refresh', class extends Control {
+  // 2. Its size, its pictures, and the ordinary HTML that does the work.
+  static W = 120; static H = 120; static art = ['orange'];
+  static html = '<button type="button" data-main><span class="flat"></span></button>';
+  static css = 'button { position: absolute; inset: 0; width: 100%; border-radius: 50%; }';
+
+  // 3. build() runs once: wire the real button. It must work with no tank at all.
+  build() {
+    this.$('button').addEventListener('click', (e) => { e.stopPropagation(); this.lap?.(); this.fire('refresh'); });
+  }
+  // 4. show() writes the state into the HTML. It runs whenever an attribute changes.
+  show() { this.$('button').setAttribute('aria-label', this.said('Refresh')); }
+
+  // 5. make() runs when the glass is ready: one tank, what is in it, and how it reacts.
+  make() {
+    const T = this.tank(this.$('button'), { eye: [0, 110], vessels: [bowl(R, { floor: -1e4 })] });   // no floor, so no gravel
+    const fish = new Fish(T, { L: 46 });
+    this.lap = () => {
+      T.up(4);                                  // keep moving for 4 s, even with reduced motion
+      T.say('dart', 0.8); T.slosh(T.V[0], 0.4); // a sound, and the water it pushed
+      fish.go(26, 4, 320);
+      setTimeout(() => { fish.go(-26, -4, 320); T.slosh(T.V[0], -0.4); }, 420);
+      setTimeout(() => fish.wander(), 950);
+    };
+  }
+});
+</script>
+</body>
+</html>
