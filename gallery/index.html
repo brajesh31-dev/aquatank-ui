@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaTank UI</title>
+<meta name="description" content="Nine ordinary controls, each one a glass tank with live goldfish. One file each, no dependencies.">
+<meta property="og:title" content="AquaTank UI">
+<meta property="og:description" content="Nine ordinary controls, each one a glass tank with live goldfish. One file each, no dependencies.">
+<meta property="og:image" content="https://brajesh31-dev.github.io/aquatank-ui/gallery/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div class="page">
+  <nav class="by" aria-label="Brajesh Kumar elsewhere">
+    <span>By <a href="https://github.com/brajesh31-dev" target="_blank" rel="noopener">Brajesh Kumar</a></span>
+    <a href="https://github.com/brajesh31-dev" target="_blank" rel="noopener"><b>GitHub</b> <i>@brajesh31-dev</i></a>
+  </nav>
+  <header class="top">
+    <h1>AquaTank UI</h1>
+    <p class="lede">Nine ordinary controls, each one a glass tank with live goldfish. The switch has a fish for a thumb. The slider scrapes algae off the glass. Hold to delete drains the tank while the fish looks at you.</p>
+    <p class="acts"><button class="key" type="button" data-sound aria-pressed="true">Sound on</button><a class="key" href="https://github.com/brajesh31-dev/aquatank-ui">GitHub</a><a class="key" href="../skills/aquatank-ui/SKILL.md">The skill</a><a class="key" href="https://github.com/brajesh31-dev/aquatank-ui/tree/main/making-of">How it was made</a></p>
+  </header>
+  <main class="grid" id="grid"></main>
+  <p class="note" id="note"></p>
+</div>
+<script src="page.js"></script>
+<script src="items.js"></script>
+<script>
+// The gallery: every control on one page, with its install line and a prompt that hands a coding agent the real file.
+// A card only fetches its control's file when it is about to scroll into view. ?all loads every one at once.
+const sizes = ITEMS.map((it) => Number(it.mb));
+document.getElementById('note').innerHTML = `Each control is one file with its pictures and sounds inside it, between ${Math.min(...sizes)} and ${Math.max(...sizes)} MB, so this page fetches one only when you scroll to it. Under every tank is a real button, input or list of tabs that works with a keyboard. Sound starts with your first tap. Sound effects by <a href="https://elevenlabs.io/">ElevenLabs</a>.`;
+const SKILL = { url: new URL('../skills/aquatank-ui/SKILL.md', location.href).href, install: `npx skills add ${REPO}` };
+const fileUrl = (id) => new URL(`../${id}/${id}.js`, location.href).href;
+const prompt = (it) => [
+  `Add the AquaTank UI ${it.name.toLowerCase()} to my app. It is a single JavaScript file with no dependencies that defines a <${it.tag}> element.`,
+  `1. Get the file from ${fileUrl(it.id)} and save it in my project as public/aquatank-ui/${it.id}.js. Do not rewrite it or split it up: the pictures and sounds are inside it, which is why it is about ${it.mb} MB.`,
+  `2. Load it with a plain script tag (not type="module") and use it like this: ${it.use}`,
+  `3. ${it.wire}`,
+  `4. It fills the width it is given, up to ${it.width} pixels, and keeps its shape. Its shadow is drawn up to 60 pixels outside the element, so leave room around it and do not put it in a parent with overflow: hidden. It tints itself to my page's background colour. It makes sound after the first tap; window.AquaTank.muted = true silences it.`,
+  `When you are done, show me where you put it and what listens to it. If something about it needs to look different, tell me instead of editing the file.`,
+  ``,
+  `These controls were made with my aquatank-ui skill: ${SKILL.url}`,
+  `If you can install skills, install it with: ${SKILL.install}`,
+  `Read it before you start. For this job, follow its "Wire it in" and "Check it" sections. If I later ask you to change a control, or to make another in the same style, use the whole skill.`,
+].join('\n');
+const grid = document.getElementById('grid'), want = new Map();
+for (const it of ITEMS) {
+  const card = document.createElement('article'); card.className = 'piece'; card.id = it.id;
+  card.innerHTML = `<h2>${it.name}</h2><p class="sub">${it.sub}</p>
+    <div class="stage" style="--shape:${it.shape};--wide:${it.width}px"><form class="${it.id}">${it.html}</form></div>
+    <p class="hint">${it.hint}</p><p class="said" aria-live="polite"></p>
+    <div class="acts">${it.buttons.map((b, i) => `<button class="key" type="button" data-run="${i}">${b[0]}</button>`).join('')}<button class="key" type="button" data-copy="cmd">Copy install</button><button class="key" type="button" data-copy="prompt">Copy a prompt</button><a class="key" href="../${it.id}/">Its page</a></div>`;
+  grid.append(card);
+  const form = card.querySelector('form'), el = card.querySelector(it.tag), said = card.querySelector('.said'), tell = (t) => { said.textContent = t; };
+  for (const type of EVENTS) form.addEventListener(type, (e) => tell(`${type} \u00b7 ${it.prop}: ${e.target[it.prop]}`));
+  form.addEventListener('submit', (e) => e.preventDefault());
+  card.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => new Function('el', it.buttons[b.dataset.run][1])(el)));
+  card.querySelector('[data-copy=cmd]').addEventListener('click', () => copy(`npx shadcn add ${REPO}/${it.id}`, 'The install command', tell));
+  card.querySelector('[data-copy=prompt]').addEventListener('click', () => copy(prompt(it), 'The prompt', tell));
+  want.set(card, () => { const s = document.createElement('script'); s.src = fileUrl(it.id); s.onerror = () => tell(`Could not load ${it.id}.js.`); document.head.append(s); });
+}
+const load = (card) => { const go = want.get(card); if (go) { want.delete(card); go(); } };
+if (new URLSearchParams(location.search).has('all') || !('IntersectionObserver' in window)) [...want.keys()].forEach(load);
+else {
+  const io = new IntersectionObserver((seen) => { for (const s of seen) if (s.isIntersecting) { io.unobserve(s.target); load(s.target); } }, { rootMargin: '60% 0px' });
+  for (const card of want.keys()) io.observe(card);
+}
+// Copying needs the clipboard API, which plain http (other than localhost) does not have, so fall back to a selected textarea.
+async function copy(text, what, tell) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const t = Object.assign(document.createElement('textarea'), { value: text }); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch {} t.remove();
+  }
+  tell(ok ? what + ' is on your clipboard.' : 'Could not copy here.');
+}
+</script>
+</body>
+</html>
